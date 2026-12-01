@@ -15,6 +15,8 @@ function estadoInicial() {
     salario: SALARIO_INICIAL,
     parcelaUltimoMes: 0,
     dividendosUltimoMes: 0,
+    totalSalarios: 0,
+    totalDividendos: 0,
   };
 }
 
@@ -27,8 +29,8 @@ export function observarJogador(ouvinte) {
   ouvinte(jogador);
 }
 
-export function alterarJogador(mutacao) {
-  mutacao(jogador);
+export function alterarJogador(alteracao) {
+  alteracao(jogador);
   avisar();
 }
 

@@ -1,10 +1,10 @@
-import { listarCarteira } from "./carteira.js?v=3";
-import { centavos } from "./jogador.js?v=3";
+import { listarCarteira } from "./carteira.js?v=5";
+import { centavos } from "./jogador.js?v=5";
 
 const ARQUIVOS = [
   "dados/cartas/investimentos/acoes.json?v=5",
   "dados/cartas/investimentos/criptoativos.json?v=4",
-  "dados/cartas/investimentos/fiis.json?v=6",
+  "dados/cartas/investimentos/fiis.json?v=8",
   "dados/cartas/investimentos/renda-fixa.json?v=5",
 ];
 
@@ -55,7 +55,7 @@ const DIVIDENDO = {
   anual: { intervalo: 12 },
 };
 
-const BETA = { acao: 1, cripto: 1.35, fii: 0.55 };
+const SENSIBILIDADE = { acao: 1, cripto: 1.35, fii: 0.55 };
 
 const FAIXA_DO_RETORNO = {
   "Muito Baixo": [0.97, 1.03],
@@ -154,8 +154,8 @@ const NOMES = {
 export function resumoDaNoticia(noticia) {
   const entradas = Object.entries(noticia.preco ?? {});
   return {
-    sobem: entradas.filter(([, valor]) => valor >= 0.02).map(([tag]) => NOMES[tag] ?? tag),
-    descem: entradas.filter(([, valor]) => valor <= -0.02).map(([tag]) => NOMES[tag] ?? tag),
+    sobem: entradas.filter(([, valor]) => valor >= 0.02).map(([etiqueta]) => NOMES[etiqueta] ?? etiqueta),
+    descem: entradas.filter(([, valor]) => valor <= -0.02).map(([etiqueta]) => NOMES[etiqueta] ?? etiqueta),
   };
 }
 
@@ -225,12 +225,12 @@ function criarAtivo(carta, baralho) {
 }
 
 function proximoPreco(ativo, humor, vigente) {
-  const beta = BETA[ativo.grupo] ?? 1;
+  const sensibilidade = SENSIBILIDADE[ativo.grupo] ?? 1;
   const volatilidade = VOLATILIDADE[ativo.carta.risco] ?? 0.04;
   const ancora = ativo.carta.precoBase * (1 + ativo.deriva) ** mes;
   const elastico = ((ancora - ativo.preco) / ativo.preco) * 0.06;
   const proprio = (Math.random() + Math.random() + Math.random() - 1.5) * volatilidade;
-  let variacao = humor * beta + proprio + elastico + vies(ativo, vigente?.noticia.preco);
+  let variacao = humor * sensibilidade + proprio + elastico + vies(ativo, vigente?.noticia.preco);
   variacao = Math.max(-0.22, Math.min(0.25, variacao));
 
   const piso = ativo.carta.precoBase * 0.2;

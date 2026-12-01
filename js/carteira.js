@@ -1,4 +1,4 @@
-import { obterJogador } from "./jogador.js?v=3";
+import { obterJogador } from "./jogador.js?v=5";
 
 const posicoes = new Map();
 

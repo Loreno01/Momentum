@@ -1,11 +1,11 @@
-import { limparCarteira, adicionarNaCarteira, listarCarteira, venderDaCarteira } from "./carteira.js?v=3";
-import { centavos, formatarReais, gastar, obterJogador, observarJogador, receber } from "./jogador.js?v=3";
-import { observarMercado, percentualDe, precoDe } from "./mercado.js?v=25";
+import { limparCarteira, adicionarNaCarteira, listarCarteira, venderDaCarteira } from "./carteira.js?v=5";
+import { centavos, formatarReais, gastar, obterJogador, observarJogador, receber } from "./jogador.js?v=5";
+import { observarMercado, percentualDe, precoDe } from "./mercado.js?v=29";
 
 const BARALHOS = [
   "dados/cartas/investimentos/acoes.json?v=5",
   "dados/cartas/investimentos/criptoativos.json?v=4",
-  "dados/cartas/investimentos/fiis.json?v=6",
+  "dados/cartas/investimentos/fiis.json?v=8",
   "dados/cartas/investimentos/renda-fixa.json?v=5",
 ];
 
@@ -62,7 +62,7 @@ export function criarPlataformaDeInvestimentos(elementoPai) {
     }
     if (estado.volta !== voltaVista && idVenda && overlayCarteira && !overlayCarteira.overlay.hidden) {
       voltaVista = estado.volta;
-      const posicao = listarCarteira().find((item) => item.id === idVenda);
+      const posicao = listarCarteira().find((entrada) => entrada.id === idVenda);
       if (posicao) {
         desenharDetalheVenda(posicao);
       }
@@ -319,9 +319,10 @@ function criarConteudoDaCarta(carta, posicao = null) {
   nome.className = "carta-nome";
   nome.textContent = carta.nome;
 
-  const imagem = document.createElement("div");
+  const imagem = document.createElement("img");
   imagem.className = "carta-imagem";
-  imagem.setAttribute("aria-hidden", "true");
+  imagem.alt = "";
+  imagem.src = `img/cartas/${carta.id}.jpg?v=2`;
 
   const info = document.createElement("dl");
   info.className = "carta-info";
@@ -546,11 +547,11 @@ async function desenharCarteira(destino) {
 
   let aindaExiste = false;
   for (const baralho of baralhos) {
-    const doGrupo = itens.filter((item) => baralho.cartas.some((carta) => carta.id === item.id));
+    const doGrupo = itens.filter((entrada) => baralho.cartas.some((carta) => carta.id === entrada.id));
     if (doGrupo.length === 0) {
       continue;
     }
-    if (doGrupo.some((item) => item.id === selecionado)) {
+    if (doGrupo.some((entrada) => entrada.id === selecionado)) {
       aindaExiste = true;
     }
     destino.appendChild(criarFileiraDaCarteira(baralho, doGrupo));
@@ -562,7 +563,7 @@ async function desenharCarteira(destino) {
     return;
   }
 
-  const artigo = [...destino.querySelectorAll(".carta-ativo")].find((item) => item.posicao?.id === selecionado);
+  const artigo = [...destino.querySelectorAll(".carta-ativo")].find((cartaDaLista) => cartaDaLista.posicao?.id === selecionado);
   if (artigo) {
     selecionarVenda(artigo);
   }
@@ -579,12 +580,12 @@ function criarFileiraDaCarteira(baralho, itens) {
   const lista = document.createElement("div");
   lista.className = "fileira-cartas";
 
-  for (const item of itens) {
-    const carta = baralho.cartas.find((atual) => atual.id === item.id);
+  for (const entrada of itens) {
+    const carta = baralho.cartas.find((atual) => atual.id === entrada.id);
     if (!carta) {
       continue;
     }
-    lista.appendChild(criarCarta(carta, selecionarVenda, item));
+    lista.appendChild(criarCarta(carta, selecionarVenda, entrada));
   }
 
   secao.append(titulo, lista);

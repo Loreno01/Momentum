@@ -1,5 +1,5 @@
-import { alterarJogador, centavos, obterJogador, reiniciarJogador, salarioDaVolta, VOLTAS_DO_JOGO } from "./jogador.js?v=3";
-import { fecharMes, reiniciarMercado } from "./mercado.js?v=25";
+import { alterarJogador, centavos, obterJogador, reiniciarJogador, salarioDaVolta, VOLTAS_DO_JOGO } from "./jogador.js?v=5";
+import { fecharMes, reiniciarMercado } from "./mercado.js?v=29";
 import { ehImprevisto, mesDaCasa, TOTAL_DE_CASAS } from "./tabuleiro.js?v=5";
 import { reiniciarImprevistos } from "./imprevistos.js?v=3";
 
@@ -17,6 +17,8 @@ let aoNoticias = () => {};
 let aoCaminho = () => {};
 let aoCompra = () => {};
 let aoImprevisto = () => {};
+let aoDeslocar = async () => {};
+let deslocando = false;
 
 export function configurarPartida(ganchos) {
   aoMudar = ganchos.aoMudar;
@@ -25,6 +27,7 @@ export function configurarPartida(ganchos) {
   aoCaminho = ganchos.aoCaminho ?? (() => {});
   aoCompra = ganchos.aoCompra ?? (() => {});
   aoImprevisto = ganchos.aoImprevisto ?? (() => {});
+  aoDeslocar = ganchos.aoDeslocar ?? (async () => {});
 }
 
 export function obterCasaAtual() {
@@ -32,13 +35,13 @@ export function obterCasaAtual() {
 }
 
 export function avancarCasas(quantidade) {
-  if (encerrada || aguardandoCompra || aguardandoImprevisto || quantidade <= 0) {
+  if (encerrada || aguardandoCompra || aguardandoImprevisto || deslocando || quantidade <= 0) {
     return;
   }
 
   caminhoDaRolagem = preverCaminho(quantidade);
   casasRestantes = [...caminhoDaRolagem];
-  andarProximoTrecho();
+  return andarProximoTrecho();
 }
 
 export function seguirImprevisto() {
@@ -105,15 +108,16 @@ function andarProximoTrecho() {
   const fim = parada === -1 ? casasRestantes.length : parada + 1;
   const trecho = casasRestantes.slice(0, fim);
   casasRestantes = casasRestantes.slice(fim);
-  aplicarTrecho(trecho);
+  return aplicarTrecho(trecho);
 }
 
-function aplicarTrecho(trecho) {
+async function aplicarTrecho(trecho) {
   const estado = obterJogador();
   let volta = estado.volta;
   let salario = estado.salario;
   let dinheiro = estado.dinheiro;
   let parcelaUltimoMes = estado.parcelaUltimoMes;
+  let totalSalarios = estado.totalSalarios;
   let pagouMes = false;
 
   for (const casa of trecho) {
@@ -132,25 +136,33 @@ function aplicarTrecho(trecho) {
     if (!encerrada && mesDaCasa(casa)) {
       dinheiro += salario;
       parcelaUltimoMes = salario;
+      totalSalarios += salario;
       pagouMes = true;
     }
   }
 
-  alterarJogador((atual) => {
-    atual.volta = volta;
-    atual.salario = salario;
-    atual.dinheiro = centavos(dinheiro);
-    atual.parcelaUltimoMes = parcelaUltimoMes;
-  });
-  aoMudar(casaAtual);
+  deslocando = true;
   aoCaminho(caminhoDaRolagem);
+  try {
+    await aoDeslocar(trecho);
+    alterarJogador((atual) => {
+      atual.volta = volta;
+      atual.salario = salario;
+      atual.dinheiro = centavos(dinheiro);
+      atual.parcelaUltimoMes = parcelaUltimoMes;
+      atual.totalSalarios = centavos(totalSalarios);
+    });
+    aoMudar(casaAtual);
 
-  if (pagouMes) {
-    pagarRendimentoDoMes();
-    return;
+    if (pagouMes) {
+      pagarRendimentoDoMes();
+      return;
+    }
+
+    concluirParada();
+  } finally {
+    deslocando = false;
   }
-
-  concluirParada();
 }
 
 function pagarRendimentoDoMes() {
@@ -158,6 +170,7 @@ function pagarRendimentoDoMes() {
   alterarJogador((atual) => {
     atual.dinheiro = centavos(atual.dinheiro + fechamento.proventos);
     atual.dividendosUltimoMes = centavos(fechamento.proventos);
+    atual.totalDividendos = centavos(atual.totalDividendos + fechamento.proventos);
   });
 
   if (fechamento.noticia) {

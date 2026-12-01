@@ -5,7 +5,7 @@
   "cartas": [
     {
       "id": "fii-logistica",
-      "nome": "FII Logística Extrema",
+      "nome": "FII Logística",
       "categoria": "Fundos imobiliários",
       "precoBase": 100,
       "risco": "Baixo",
@@ -14,7 +14,7 @@
     },
     {
       "id": "fii-shoppings",
-      "nome": "FII Shoppings do Futuro",
+      "nome": "FII Shoppings",
       "categoria": "Fundos imobiliários",
       "precoBase": 100,
       "risco": "Baixo",
@@ -32,7 +32,7 @@
     },
     {
       "id": "fii-hoteis",
-      "nome": "FII Hotéis & Turismo",
+      "nome": "FII Hotéis",
       "categoria": "Fundos imobiliários",
       "precoBase": 10,
       "risco": "Médio",

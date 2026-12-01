@@ -66,21 +66,13 @@ body {
 .dado {
   width: 46px;
   height: 46px;
-  padding: 6px;
-  border-radius: 8px;
-  background: linear-gradient(155deg, #fffaf3 0%, #f4e7d4 62%, #e6d3b8 100%);
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.8),
-    0 3px 0 #c9b39a,
-    0 6px 8px rgba(24, 12, 4, 0.45);
-}
-
-.face-dado {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   grid-template-rows: repeat(3, 1fr);
-  width: 100%;
-  height: 100%;
+  padding: 6px;
+  border-radius: 8px;
+  background: linear-gradient(155deg, #fffaf3 0%, #f4e7d4 62%, #e6d3b8 100%);
+  box-shadow: inset 0 3px 6px rgba(255, 255, 255, 0.28);
 }
 
 .pip {
@@ -119,6 +111,11 @@ body {
 
 .botao-rolar:active {
   transform: translateY(1px);
+}
+
+.botao-rolar:disabled {
+  opacity: 0.55;
+  cursor: default;
 }
 
 .coluna-tabuleiro {
@@ -325,8 +322,9 @@ body {
 .fim-de-jogo-painel {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
   gap: 18px;
+  width: min(100%, 520px);
   padding: 28px 32px;
   border-radius: 16px;
   background: #fff8ec;
@@ -337,6 +335,42 @@ body {
 .fim-de-jogo-painel h1 {
   margin: 0;
   font-size: 1.6rem;
+  text-align: center;
+}
+
+.fim-de-jogo-mensagem {
+  margin: 0;
+  text-align: center;
+  line-height: 1.45;
+}
+
+.fim-resultado {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fim-resultado-linha {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  margin: 0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(92, 58, 34, 0.18);
+}
+
+.fim-resultado-rotulo {
+  margin: 0;
+}
+
+.fim-resultado-valor {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.fim-de-jogo-painel .botao-fechar {
+  align-self: center;
 }
 
 .jornal {
@@ -856,9 +890,13 @@ body {
 }
 
 .carta-imagem {
+  display: block;
+  width: 100%;
   height: 72px;
   margin-top: 8px;
-  border: 2px solid #9a9a9a;
+  object-fit: cover;
+  object-position: center;
+  border: 2px solid #8a6234;
   background: #f4f7f2;
 }
 
@@ -949,10 +987,17 @@ body {
   filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.28));
 }
 
-.peao svg {
+.peao-desliza {
+  z-index: 5;
+  pointer-events: none;
+}
+
+.peao img {
   display: block;
   width: 100%;
   height: 100%;
+  object-fit: contain;
+  pointer-events: none;
 }
 
 .peao-dica {

@@ -1,9 +1,10 @@
-import { criarAreaDeDados } from "./dados.js?v=2";
-import { formatarReais, observarJogador, obterJogador, gastar, VOLTAS_DO_JOGO } from "./jogador.js?v=3";
-import { abrirCarteira, criarPlataformaDeInvestimentos, reiniciarPlataforma } from "./investimentos.js?v=33";
-import { atualizarDicaDoPeao, criarPeao } from "./peao.js";
-import { abrirCenarioDaPartida, prepararMercado, resumoDaNoticia } from "./mercado.js?v=25";
-import { avancarCasas, configurarPartida, obterCasaAtual, reiniciarPartida, seguirCompra, seguirImprevisto } from "./partida.js?v=36";
+import { criarAreaDeDados } from "./dados.js?v=17";
+import { centavos, formatarReais, observarJogador, obterJogador, gastar, VOLTAS_DO_JOGO } from "./jogador.js?v=5";
+import { abrirCarteira, criarPlataformaDeInvestimentos, reiniciarPlataforma } from "./investimentos.js?v=40";
+import { listarCarteira } from "./carteira.js?v=5";
+import { atualizarDicaDoPeao, criarPeao, deslocarPeao } from "./peao.js?v=8";
+import { abrirCenarioDaPartida, prepararMercado, precoDe, resumoDaNoticia } from "./mercado.js?v=29";
+import { avancarCasas, configurarPartida, obterCasaAtual, reiniciarPartida, seguirCompra, seguirImprevisto } from "./partida.js?v=44";
 import { atualizarContadorDeVoltas, criarTabuleiro, mesDaCasa, obterCasa } from "./tabuleiro.js?v=5";
 import { prepararImprevistos, sortearImprevisto } from "./imprevistos.js?v=3";
 
@@ -35,9 +36,18 @@ let imprevistoAberto = false;
 let mercadoPronto = false;
 let cenarioApresentado = false;
 let comDicas = false;
+let pecaEmMovimento = false;
 
 configurarPartida({
   aoMudar: posicionarPeao,
+  aoDeslocar: async (trecho) => {
+    pecaEmMovimento = true;
+    try {
+      await deslocarPeao(peao, trecho, (casa) => obterCasa(tabuleiro, casa));
+    } finally {
+      pecaEmMovimento = false;
+    }
+  },
   aoEncerrar: mostrarFimDeJogo,
   aoNoticias: mostrarNoticias,
   aoCaminho: pintarCaminho,
@@ -48,7 +58,7 @@ posicionarPeao(obterCasaAtual());
 
 const dados = criarAreaDeDados(
   (rolagem) => avancarCasas(rolagem.total),
-  () => mercadoPronto && !leituraAberta && !compraAberta && !imprevistoAberto && fimDeJogo.hidden && boasVindas.hidden,
+  () => mercadoPronto && !pecaEmMovimento && !leituraAberta && !compraAberta && !imprevistoAberto && fimDeJogo.hidden && boasVindas.hidden,
 );
 linhaTabuleiro.append(dados);
 
@@ -125,6 +135,17 @@ function criarFimDeJogo() {
   const titulo = document.createElement("h1");
   titulo.textContent = "O jogo foi finalizado";
 
+  const mensagem = document.createElement("p");
+  mensagem.className = "fim-de-jogo-mensagem";
+  mensagem.textContent = "Parabéns por investir constantemente nos últimos 10 anos, sua constância foi recompensadora";
+
+  const salarios = criarLinhaDeResultado("Total recebido dos salários");
+  const dividendos = criarLinhaDeResultado("Total recebido em dividendos");
+  const acumulado = criarLinhaDeResultado("Valor total acumulado");
+  const resultado = document.createElement("div");
+  resultado.className = "fim-resultado";
+  resultado.append(salarios.linha, dividendos.linha, acumulado.linha);
+
   const botao = document.createElement("button");
   botao.type = "button";
   botao.className = "botao-fechar";
@@ -141,10 +162,33 @@ function criarFimDeJogo() {
     apresentarCenarioInicial();
   });
 
-  painel.append(titulo, botao);
+  painel.append(titulo, mensagem, resultado, botao);
   overlay.append(painel);
   document.body.append(overlay);
+  overlay.preencherResultado = () => {
+    const estado = obterJogador();
+    let valorDosAtivos = 0;
+    for (const posicao of listarCarteira()) {
+      const cotacao = precoDe(posicao.id) ?? posicao.precoUnitario;
+      valorDosAtivos += cotacao * posicao.quantidade;
+    }
+    salarios.valor.textContent = formatarReais(estado.totalSalarios);
+    dividendos.valor.textContent = formatarReais(estado.totalDividendos);
+    acumulado.valor.textContent = formatarReais(centavos(valorDosAtivos + estado.dinheiro));
+  };
   return overlay;
+}
+
+function criarLinhaDeResultado(rotulo) {
+  const linha = document.createElement("p");
+  linha.className = "fim-resultado-linha";
+  const nome = document.createElement("span");
+  nome.className = "fim-resultado-rotulo";
+  nome.textContent = rotulo;
+  const valor = document.createElement("span");
+  valor.className = "fim-resultado-valor";
+  linha.append(nome, valor);
+  return { linha, valor };
 }
 
 function criarBoasVindas() {
@@ -260,6 +304,7 @@ function criarGrupoEscolha(pergunta, opcoes, aoEscolher) {
 }
 
 function mostrarFimDeJogo() {
+  fimDeJogo.preencherResultado();
   fimDeJogo.hidden = false;
   fimDeJogo.querySelector("button").focus();
 }
